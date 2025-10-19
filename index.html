@@ -1,0 +1,1362 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>💰 Dimos Finanzmanagement</title>
+  <style>
+    :root {
+      --bg: rgb(0,160,245);
+      --text: #ffffff;
+      --tile: rgba(255,255,255,0.14);
+      --tile-border: rgba(255,255,255,0.25);
+      --shadow: rgba(0,0,0,0.18);
+      --muted: rgba(255,255,255,0.75);
+      --accent: #ffffff;
+      --danger: #ff4d4d;
+      --success: #00d48f;
+      --input-bg: #ffffff;
+      --input-fg: #000000;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      line-height: 1.45;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--tile-border);
+      position: sticky;
+      top: 0;
+      background: var(--bg);
+      z-index: 100;
+    }
+    header .brand {
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    header .brand span.logo { font-size: 1.35rem; }
+    header .brand span.title { font-size: 1.15rem; }
+
+    /* Top navigation bar */
+    nav {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .nav-btn {
+      background: transparent;
+      border: 1px solid var(--accent);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 2px 8px var(--shadow);
+      transition: transform 0.04s ease-in-out, background 0.2s;
+      font-weight: 600;
+    }
+    .nav-btn:hover { transform: translateY(-1px); }
+    .nav-btn.active { background: var(--accent); color: #000; }
+
+    main { padding: 22px 18px 60px; max-width: 1100px; margin: 0 auto; }
+
+    /* Cards / tiles */
+    .tiles {
+      display: grid;
+      grid-template-columns: repeat( auto-fit, minmax(220px, 1fr) );
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+    .tile {
+      background: var(--tile);
+      border: 1px solid var(--tile-border);
+      border-radius: 18px;
+      padding: 14px 16px;
+      box-shadow: 0 10px 30px var(--shadow);
+    }
+    .tile h4 { margin: 0 0 8px; font-weight: 700; font-size: 0.95rem; color: var(--muted); }
+    .tile .value { font-size: 1.6rem; font-weight: 800; }
+
+    /* Forms */
+    .panel {
+      background: var(--tile);
+      border: 1px solid var(--tile-border);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 10px 30px var(--shadow);
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    label { font-size: 0.85rem; color: var(--muted); }
+    input, select, textarea {
+      width: 100%;
+      margin-top: 6px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--tile-border);
+      outline: none;
+      background: var(--input-bg);
+      color: var(--input-fg);
+      font-size: 0.95rem;
+    }
+    .actions { display: flex; gap: 8px; align-items: center; }
+    .btn {
+      background: #ffffff;
+      color: #000000;
+      border: 1px solid var(--tile-border);
+      border-radius: 999px;
+      padding: 10px 14px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+    .btn.secondary { background: transparent; color: var(--text); border-color: var(--accent); }
+    .btn.danger { background: var(--danger); color: #fff; border: none; }
+    .btn.small { padding: 6px 10px; font-weight: 600; }
+
+    /* Search inputs must be white bg + black text (explicit requirement) */
+    .search-input { background: #ffffff !important; color: #000000 !important; }
+
+    /* Tables */
+    table { width: 100%; border-collapse: collapse; }
+    th, td {
+      padding: 10px 8px;
+      border-bottom: 1px dashed var(--tile-border);
+      text-align: left;
+      vertical-align: middle;
+    }
+    th { color: var(--muted); font-weight: 700; }
+    tbody tr:hover { background: rgba(255,255,255,0.08); }
+
+    /* Chart */
+    .chart-ctr { background: var(--tile); border: 1px solid var(--tile-border); border-radius: 18px; padding: 10px; }
+    canvas { width: 100%; height: 320px; display: block; }
+    .chart-controls { display: flex; gap: 10px; align-items: end; margin-bottom: 8px; }
+
+    /* Hidden pages */
+    section.page { display: none; }
+    section.page.active { display: block; }
+
+    .note { color: var(--muted); font-size: 0.85rem; }
+    .error { color: #fff; background: #e73d3d; padding: 8px 10px; border-radius: 10px; margin-top: 10px; display: none; }
+    .success { color: #000; background: #7df0c6; padding: 8px 10px; border-radius: 10px; margin-top: 10px; display: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="logo">💰</span>
+      <span class="title">Dimos Finanzmanagement</span>
+    </div>
+
+    <nav id="topnav" aria-label="Seitennavigation">
+      <button class="nav-btn" data-page="dashboard">Dashboard</button>
+      <button class="nav-btn" data-page="einnahmen">Einnahmen</button>
+      <button class="nav-btn" data-page="fixkosten">Fixkosten</button>
+      <button class="nav-btn" data-page="schulden">Schulden</button>
+      <button class="nav-btn" data-page="wertpapiere">Wertpapierhandel</button>
+      <button class="nav-btn" data-page="verteilung">Verteilung</button>
+      <button class="nav-btn" data-page="sparbetrag">Sparbetrag</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Dashboard -->
+    <section id="page-dashboard" class="page active">
+      <div class="tiles">
+        <div class="tile">
+          <h4>Gesamtvermögen</h4>
+          <div class="value" id="tile-gesamtvermoegen">€ 0,00</div>
+          <div class="note">Aktueller Sparbetrag (aktueller Monat) + Summe Wertpapierhandel</div>
+        </div>
+        <div class="tile">
+          <h4>Aktueller Sparbetrag</h4>
+          <div class="value" id="tile-aktueller-sparbetrag">€ 0,00</div>
+          <div class="note" id="tile-aktueller-sparbetrag-label"></div>
+        </div>
+        <div class="tile">
+          <h4>Einnahmen</h4>
+          <div class="value" id="tile-einnahmen">€ 0,00</div>
+        </div>
+        <div class="tile">
+          <h4>Fixkosten</h4>
+          <div class="value" id="tile-fixkosten">€ 0,00</div>
+        </div>
+        <div class="tile">
+          <h4>Sparbetrag (Einnahmen − Fixkosten)</h4>
+          <div class="value" id="tile-sparbetrag">€ 0,00</div>
+        </div>
+        <div class="tile">
+          <h4>Schulden</h4>
+          <div class="value" id="tile-schulden">€ 0,00</div>
+        </div>
+      </div>
+
+      <div class="panel chart-ctr">
+        <div class="chart-controls">
+          <div>
+            <label for="chart-view">Ansicht</label>
+            <select id="chart-view">
+              <option value="jahr">Jahr</option>
+              <option value="quartal">Quartal</option>
+              <option value="monat">Monat</option>
+            </select>
+          </div>
+          <div>
+            <label for="chart-year">Jahr</label>
+            <select id="chart-year"></select>
+          </div>
+          <div id="ctr-quartal" style="display:none;">
+            <label for="chart-quarter">Quartal</label>
+            <select id="chart-quarter">
+              <option value="1">Q1</option>
+              <option value="2">Q2</option>
+              <option value="3">Q3</option>
+              <option value="4">Q4</option>
+            </select>
+          </div>
+          <div id="ctr-monat" style="display:none;">
+            <label for="chart-month">Monat</label>
+            <select id="chart-month"></select>
+          </div>
+        </div>
+        <canvas id="wealthChart" width="1000" height="340" aria-label="Entwicklung des Gesamtvermögens"></canvas>
+        <div class="note">Standard: Entwicklung des aktuellen Kalenderjahres Januar–Dezember. Weiße Achsen & Linie. Zuwachs grün, Minderung rot (prozentual am Punkt).</div>
+      </div>
+    </section>
+
+    <!-- Einnahmen -->
+    <section id="page-einnahmen" class="page">
+      <div class="panel">
+        <h2 style="margin:0 0 10px;">Einnahmen erfassen</h2>
+        <div class="grid-3">
+          <div>
+            <label>Kategorie</label>
+            <select id="income-category" required>
+              <option value="">Bitte wählen…</option>
+              <option>Gehalt</option>
+              <option>Minijob</option>
+              <option>Sonstiges</option>
+            </select>
+          </div>
+          <div>
+            <label>Beschreibung</label>
+            <input id="income-desc" type="text" placeholder="z. B. Oktober Gehalt" required />
+          </div>
+          <div>
+            <label>Betrag (€)</label>
+            <input id="income-amount" type="number" step="0.01" min="0" placeholder="0,00" required />
+          </div>
+        </div>
+        <div class="actions" style="margin-top:12px;">
+          <button class="btn" id="income-save">Speichern</button>
+          <button class="btn secondary" id="income-cancel" style="display:none;">Abbrechen</button>
+          <span class="success" id="income-success">Gespeichert.</span>
+          <span class="error" id="income-error">Bitte alle Pflichtfelder korrekt ausfüllen.</span>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="grid-3">
+          <div>
+            <label>Nach Kategorie filtern</label>
+            <select id="income-filter-cat" class="search-input">
+              <option value="">Alle</option>
+              <option>Gehalt</option>
+              <option>Minijob</option>
+              <option>Sonstiges</option>
+            </select>
+          </div>
+          <div>
+            <label>Suchen</label>
+            <input id="income-search" class="search-input" type="search" placeholder="Beschreibung durchsuchen…" />
+          </div>
+          <div style="align-self:end; text-align:right;">
+            <strong>Summe: <span id="income-sum">€ 0,00</span></strong>
+          </div>
+        </div>
+        <div style="overflow:auto; margin-top:8px;">
+          <table>
+            <thead>
+              <tr><th>Kategorie</th><th>Beschreibung</th><th>Betrag</th><th>Aktionen</th></tr>
+            </thead>
+            <tbody id="income-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Fixkosten -->
+    <section id="page-fixkosten" class="page">
+      <div class="panel">
+        <h2 style="margin:0 0 10px;">Fixkosten erfassen</h2>
+        <div class="grid-3">
+          <div>
+            <label>Kategorie</label>
+            <select id="cost-category" required>
+              <option value="">Bitte wählen…</option>
+              <option>Wohnen</option>
+              <option>Mobilität</option>
+              <option>Versicherungen</option>
+              <option>Kommunikation & Medien</option>
+              <option>Haushalt & Alltag</option>
+              <option>Finanzen & Verpflichtungen</option>
+              <option>Sonstiges & Freizeit</option>
+            </select>
+          </div>
+          <div>
+            <label>Beschreibung</label>
+            <input id="cost-desc" type="text" placeholder="z. B. Miete" required />
+          </div>
+          <div>
+            <label>Betrag (€)</label>
+            <input id="cost-amount" type="number" step="0.01" min="0" placeholder="0,00" required />
+          </div>
+        </div>
+        <div class="actions" style="margin-top:12px;">
+          <button class="btn" id="cost-save">Speichern</button>
+          <button class="btn secondary" id="cost-cancel" style="display:none;">Abbrechen</button>
+          <span class="success" id="cost-success">Gespeichert.</span>
+          <span class="error" id="cost-error">Bitte alle Pflichtfelder korrekt ausfüllen.</span>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="grid-3">
+          <div>
+            <label>Nach Kategorie filtern</label>
+            <select id="cost-filter-cat" class="search-input">
+              <option value="">Alle</option>
+              <option>Wohnen</option>
+              <option>Mobilität</option>
+              <option>Versicherungen</option>
+              <option>Kommunikation & Medien</option>
+              <option>Haushalt & Alltag</option>
+              <option>Finanzen & Verpflichtungen</option>
+              <option>Sonstiges & Freizeit</option>
+            </select>
+          </div>
+          <div>
+            <label>Suchen</label>
+            <input id="cost-search" class="search-input" type="search" placeholder="Beschreibung durchsuchen…" />
+          </div>
+          <div style="align-self:end; text-align:right;">
+            <strong>Summe: <span id="cost-sum">€ 0,00</span></strong>
+          </div>
+        </div>
+        <div style="overflow:auto; margin-top:8px;">
+          <table>
+            <thead>
+              <tr><th>Kategorie</th><th>Beschreibung</th><th>Betrag</th><th>Aktionen</th></tr>
+            </thead>
+            <tbody id="cost-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Schulden -->
+    <section id="page-schulden" class="page">
+      <div class="panel">
+        <h2 style="margin:0 0 10px;">Schulden erfassen</h2>
+        <div class="grid-3">
+          <div>
+            <label>Kategorie</label>
+            <select id="debt-category" required>
+              <option value="">Bitte wählen…</option>
+              <option>Konsum & Ratenkredite</option>
+              <option>Fahrzeugfinanzierung</option>
+              <option>Sonstiges</option>
+            </select>
+          </div>
+          <div>
+            <label>Beschreibung</label>
+            <input id="debt-desc" type="text" placeholder="z. B. Laptop Ratenkredit" required />
+          </div>
+          <div>
+            <label>Betrag (€)</label>
+            <input id="debt-amount" type="number" step="0.01" min="0" placeholder="0,00" required />
+          </div>
+        </div>
+        <div class="actions" style="margin-top:12px;">
+          <button class="btn" id="debt-save">Speichern</button>
+          <button class="btn secondary" id="debt-cancel" style="display:none;">Abbrechen</button>
+          <span class="success" id="debt-success">Gespeichert.</span>
+          <span class="error" id="debt-error">Bitte alle Pflichtfelder korrekt ausfüllen.</span>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="grid-3">
+          <div>
+            <label>Nach Kategorie filtern</label>
+            <select id="debt-filter-cat" class="search-input">
+              <option value="">Alle</option>
+              <option>Konsum & Ratenkredite</option>
+              <option>Fahrzeugfinanzierung</option>
+              <option>Sonstiges</option>
+            </select>
+          </div>
+          <div>
+            <label>Suchen</label>
+            <input id="debt-search" class="search-input" type="search" placeholder="Beschreibung durchsuchen…" />
+          </div>
+          <div style="align-self:end; text-align:right;">
+            <strong>Summe: <span id="debt-sum">€ 0,00</span></strong>
+          </div>
+        </div>
+        <div style="overflow:auto; margin-top:8px;">
+          <table>
+            <thead>
+              <tr><th>Kategorie</th><th>Beschreibung</th><th>Betrag</th><th>Aktionen</th></tr>
+            </thead>
+            <tbody id="debt-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Wertpapierhandel -->
+    <section id="page-wertpapiere" class="page">
+      <div class="panel">
+        <h2 style="margin:0 0 10px;">Wertpapierhandel erfassen</h2>
+        <div class="grid-3">
+          <div>
+            <label>Kategorie</label>
+            <select id="inv-category" required>
+              <option value="">Bitte wählen…</option>
+              <option>Aktien ETFs</option>
+              <option>Krypto</option>
+            </select>
+          </div>
+          <div>
+            <label>Beschreibung</label>
+            <input id="inv-desc" type="text" placeholder="z. B. MSCI World Sparplan" required />
+          </div>
+          <div>
+            <label>Betrag (€)</label>
+            <input id="inv-amount" type="number" step="0.01" min="0" placeholder="0,00" required />
+          </div>
+        </div>
+        <div class="actions" style="margin-top:12px;">
+          <button class="btn" id="inv-save">Speichern</button>
+          <button class="btn secondary" id="inv-cancel" style="display:none;">Abbrechen</button>
+          <span class="success" id="inv-success">Gespeichert.</span>
+          <span class="error" id="inv-error">Bitte alle Pflichtfelder korrekt ausfüllen.</span>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="grid-3">
+          <div>
+            <label>Nach Kategorie filtern</label>
+            <select id="inv-filter-cat" class="search-input">
+              <option value="">Alle</option>
+              <option>Aktien ETFs</option>
+              <option>Krypto</option>
+            </select>
+          </div>
+          <div>
+            <label>Suchen</label>
+            <input id="inv-search" class="search-input" type="search" placeholder="Beschreibung durchsuchen…" />
+          </div>
+          <div style="align-self:end; text-align:right;">
+            <strong>Summe: <span id="inv-sum">€ 0,00</span></strong>
+          </div>
+        </div>
+        <div style="overflow:auto; margin-top:8px;">
+          <table>
+            <thead>
+              <tr><th>Kategorie</th><th>Beschreibung</th><th>Betrag</th><th>Aktionen</th></tr>
+            </thead>
+            <tbody id="inv-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Verteilung -->
+    <section id="page-verteilung" class="page">
+      <div class="panel">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+          <h2 style="margin:0;">Verteilung planen</h2>
+          <div>
+            <strong>Zur Verfügung: <span id="avail-total">€ 0,00</span></strong>
+            <div class="note">= Summe Einnahmen − Summe Fixkosten − bereits verteilte Beträge</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="grid-3">
+          <div>
+            <label>Name / Zweck</label>
+            <input id="alloc-name" type="text" placeholder="z. B. Urlaub, Puffer" required />
+          </div>
+          <div>
+            <label>Betrag (€)</label>
+            <input id="alloc-amount" type="number" step="0.01" min="0" placeholder="0,00" required />
+          </div>
+          <div class="actions" style="align-self:end;">
+            <button class="btn" id="alloc-save">Hinzufügen</button>
+            <button class="btn secondary" id="alloc-cancel" style="display:none;">Abbrechen</button>
+          </div>
+        </div>
+        <div class="error" id="alloc-error">Die Eingabe überschreitet den verfügbaren Betrag und ist nicht möglich.</div>
+        <div class="success" id="alloc-success">Gespeichert.</div>
+      </div>
+
+      <div class="panel">
+        <div style="overflow:auto;">
+          <table>
+            <thead>
+              <tr><th>Name</th><th style="width:160px">Betrag</th><th>Aktionen</th></tr>
+            </thead>
+            <tbody id="alloc-tbody"></tbody>
+          </table>
+        </div>
+        <div class="note" style="margin-top:8px;">Die Tabelle ist absteigend nach Betrag sortiert.</div>
+      </div>
+    </section>
+
+    <!-- Sparbetrag -->
+    <section id="page-sparbetrag" class="page">
+      <div class="panel">
+        <h2 style="margin:0 0 10px;">Sparbetrag (pro Monat) erfassen</h2>
+        <div class="grid-4">
+          <div>
+            <label>Jahr (2025–2050)</label>
+            <select id="save-year" required></select>
+          </div>
+          <div>
+            <label>Monat</label>
+            <select id="save-month" required></select>
+          </div>
+          <div>
+            <label>Betrag (€)</label>
+            <input id="save-amount" type="number" step="0.01" min="0" placeholder="0,00" required />
+          </div>
+          <div class="actions" style="align-self:end;">
+            <button class="btn" id="save-save">Speichern</button>
+            <button class="btn secondary" id="save-cancel" style="display:none;">Abbrechen</button>
+          </div>
+        </div>
+        <div class="success" id="save-success">Gespeichert.</div>
+        <div class="error" id="save-error">Bitte alle Pflichtfelder korrekt ausfüllen.</div>
+      </div>
+
+      <div class="panel">
+        <div style="overflow:auto;">
+          <table>
+            <thead>
+              <tr><th>Jahr</th><th>Monat</th><th>Betrag</th><th>Aktionen</th></tr>
+            </thead>
+            <tbody id="save-tbody"></tbody>
+          </table>
+        </div>
+        <div class="note" style="margin-top:8px;">Der aktuelle Monatsbetrag (aktuelles Jahr/Monat) wird automatisch auf dem Dashboard verwendet.</div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // ==== Utility & Storage ==================================================
+    const STORAGE_KEYS = {
+      incomes: 'dm_incomes',
+      costs: 'dm_costs',
+      debts: 'dm_debts',
+      investments: 'dm_investments',
+      allocations: 'dm_allocations',
+      savings: 'dm_savings' // object map { 'YYYY-MM': number }
+    };
+
+    const fmt = new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' });
+    const monthNames = [
+      'Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'
+    ];
+
+    function id() { return Math.random().toString(36).slice(2) + Date.now().toString(36); }
+
+    function load(key, fallback) {
+      try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; }
+      catch { return fallback; }
+    }
+    function save(key, value) { localStorage.setItem(key, JSON.stringify(value)); }
+
+    function sum(list) { return list.reduce((a, x) => a + Number(x.amount || 0), 0); }
+    function sumAlloc(list) { return list.reduce((a, x) => a + Number(x.amount || 0), 0); }
+
+    function to2(num) { return Number.parseFloat(num).toFixed(2); }
+
+    function nowYearMonth() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth()+1).padStart(2, '0');
+      return { y, m, ym: `${y}-${m}` };
+    }
+
+    // Global App State (from storage)
+    let incomes = load(STORAGE_KEYS.incomes, []);
+    let costs = load(STORAGE_KEYS.costs, []);
+    let debts = load(STORAGE_KEYS.debts, []);
+    let investments = load(STORAGE_KEYS.investments, []);
+    let allocations = load(STORAGE_KEYS.allocations, []);
+    let savings = load(STORAGE_KEYS.savings, {}); // { 'YYYY-MM': number }
+
+    // ==== Navigation =========================================================
+    const pages = {
+      dashboard: document.getElementById('page-dashboard'),
+      einnahmen: document.getElementById('page-einnahmen'),
+      fixkosten: document.getElementById('page-fixkosten'),
+      schulden: document.getElementById('page-schulden'),
+      wertpapiere: document.getElementById('page-wertpapiere'),
+      verteilung: document.getElementById('page-verteilung'),
+      sparbetrag: document.getElementById('page-sparbetrag')
+    };
+
+    const nav = document.getElementById('topnav');
+    nav.addEventListener('click', (e) => {
+      if(!(e.target instanceof HTMLElement)) return;
+      const btn = e.target.closest('.nav-btn');
+      if(!btn) return;
+      const page = btn.getAttribute('data-page');
+      if(!page) return;
+      for (const id in pages) pages[id].classList.remove('active');
+      pages[page].classList.add('active');
+      for (const b of nav.querySelectorAll('.nav-btn')) b.classList.remove('active');
+      btn.classList.add('active');
+      if(page === 'dashboard') drawChart();
+      if(page === 'verteilung') updateAllocationHeader();
+    });
+    // Set initial active on Dashboard button
+    nav.querySelector('[data-page="dashboard"]').classList.add('active');
+
+    // ==== Dashboard Tiles ====================================================
+    const tileTotal = document.getElementById('tile-gesamtvermoegen');
+    const tileCurrSave = document.getElementById('tile-aktueller-sparbetrag');
+    const tileCurrSaveLabel = document.getElementById('tile-aktueller-sparbetrag-label');
+    const tileIncome = document.getElementById('tile-einnahmen');
+    const tileCost = document.getElementById('tile-fixkosten');
+    const tileSave = document.getElementById('tile-sparbetrag');
+    const tileDebt = document.getElementById('tile-schulden');
+
+    function updateTiles() {
+      const incomeSum = sum(incomes);
+      const costSum = sum(costs);
+      const debtSum = sum(debts);
+      const invSum = sum(investments);
+      const { y, m, ym } = nowYearMonth();
+      const currSave = Number(savings[ym] || 0);
+
+      tileIncome.textContent = fmt.format(incomeSum);
+      tileCost.textContent = fmt.format(costSum);
+      tileSave.textContent = fmt.format(incomeSum - costSum);
+      tileDebt.textContent = fmt.format(debtSum);
+
+      tileCurrSave.textContent = fmt.format(currSave);
+      tileCurrSaveLabel.textContent = `Monat: ${monthNames[Number(m)-1]} ${y}`;
+
+      const totalWealth = currSave + invSum;
+      tileTotal.textContent = fmt.format(totalWealth);
+    }
+
+    // ==== Einnahmen CRUD =====================================================
+    const incomeCategory = document.getElementById('income-category');
+    const incomeDesc = document.getElementById('income-desc');
+    const incomeAmount = document.getElementById('income-amount');
+    const incomeSaveBtn = document.getElementById('income-save');
+    const incomeCancelBtn = document.getElementById('income-cancel');
+    const incomeSuccess = document.getElementById('income-success');
+    const incomeError = document.getElementById('income-error');
+    const incomeTBody = document.getElementById('income-tbody');
+    const incomeFilterCat = document.getElementById('income-filter-cat');
+    const incomeSearch = document.getElementById('income-search');
+    const incomeSumEl = document.getElementById('income-sum');
+
+    let incomeEditId = null;
+
+    function renderIncomeTable() {
+      const cat = incomeFilterCat.value.trim();
+      const q = incomeSearch.value.trim().toLowerCase();
+      let rows = '';
+      const filtered = incomes.filter(r => {
+        const byCat = !cat || r.category === cat;
+        const byQ = !q || (r.description || '').toLowerCase().includes(q);
+        return byCat && byQ;
+      });
+      for (const r of filtered) {
+        rows += `<tr>
+          <td>${r.category}</td>
+          <td>${escapeHtml(r.description)}</td>
+          <td>${fmt.format(Number(r.amount))}</td>
+          <td>
+            <button class="btn small" onclick="editIncome('${r.id}')">Bearbeiten</button>
+            <button class="btn small danger" onclick="deleteIncome('${r.id}')">Löschen</button>
+          </td>
+        </tr>`;
+      }
+      incomeTBody.innerHTML = rows || '<tr><td colspan="4">Keine Einträge.</td></tr>';
+      incomeSumEl.textContent = fmt.format(sum(incomes));
+      updateTiles();
+      updateAllocationHeader();
+      drawChart();
+    }
+
+    function saveIncome() {
+      const category = incomeCategory.value.trim();
+      const description = incomeDesc.value.trim();
+      const amount = Number(incomeAmount.value);
+      if(!category || !description || isNaN(amount)) { flash(incomeError); return; }
+      if (incomeEditId) {
+        incomes = incomes.map(r => r.id === incomeEditId ? { ...r, category, description, amount: to2(amount) } : r);
+        incomeEditId = null;
+      } else {
+        incomes.push({ id: id(), category, description, amount: to2(amount) });
+      }
+      save(STORAGE_KEYS.incomes, incomes);
+      resetIncomeForm();
+      flash(incomeSuccess);
+      renderIncomeTable();
+    }
+    function editIncome(rowId) {
+      const r = incomes.find(x => x.id === rowId); if(!r) return;
+      incomeEditId = r.id;
+      incomeCategory.value = r.category;
+      incomeDesc.value = r.description;
+      incomeAmount.value = r.amount;
+      incomeSaveBtn.textContent = 'Speichern';
+      incomeCancelBtn.style.display = '';
+    }
+    function deleteIncome(rowId) {
+      if(!confirm('Eintrag wirklich löschen?')) return;
+      incomes = incomes.filter(x => x.id !== rowId);
+      save(STORAGE_KEYS.incomes, incomes);
+      renderIncomeTable();
+    }
+    function resetIncomeForm() {
+      incomeCategory.value = '';
+      incomeDesc.value = '';
+      incomeAmount.value = '';
+      incomeSaveBtn.textContent = 'Speichern';
+      incomeCancelBtn.style.display = 'none';
+    }
+
+    incomeSaveBtn.addEventListener('click', saveIncome);
+    incomeCancelBtn.addEventListener('click', () => { incomeEditId = null; resetIncomeForm(); });
+    incomeFilterCat.addEventListener('change', renderIncomeTable);
+    incomeSearch.addEventListener('input', renderIncomeTable);
+
+    // ==== Fixkosten CRUD =====================================================
+    const costCategory = document.getElementById('cost-category');
+    const costDesc = document.getElementById('cost-desc');
+    const costAmount = document.getElementById('cost-amount');
+    const costSaveBtn = document.getElementById('cost-save');
+    const costCancelBtn = document.getElementById('cost-cancel');
+    const costSuccess = document.getElementById('cost-success');
+    const costError = document.getElementById('cost-error');
+    const costTBody = document.getElementById('cost-tbody');
+    const costFilterCat = document.getElementById('cost-filter-cat');
+    const costSearch = document.getElementById('cost-search');
+    const costSumEl = document.getElementById('cost-sum');
+
+    let costEditId = null;
+
+    function renderCostTable() {
+      const cat = costFilterCat.value.trim();
+      const q = costSearch.value.trim().toLowerCase();
+      let rows = '';
+      const filtered = costs.filter(r => {
+        const byCat = !cat || r.category === cat;
+        const byQ = !q || (r.description || '').toLowerCase().includes(q);
+        return byCat && byQ;
+      });
+      for (const r of filtered) {
+        rows += `<tr>
+          <td>${r.category}</td>
+          <td>${escapeHtml(r.description)}</td>
+          <td>${fmt.format(Number(r.amount))}</td>
+          <td>
+            <button class="btn small" onclick="editCost('${r.id}')">Bearbeiten</button>
+            <button class="btn small danger" onclick="deleteCost('${r.id}')">Löschen</button>
+          </td>
+        </tr>`;
+      }
+      costTBody.innerHTML = rows || '<tr><td colspan="4">Keine Einträge.</td></tr>';
+      costSumEl.textContent = fmt.format(sum(costs));
+      updateTiles();
+      updateAllocationHeader();
+      drawChart();
+    }
+
+    function saveCost() {
+      const category = costCategory.value.trim();
+      const description = costDesc.value.trim();
+      const amount = Number(costAmount.value);
+      if(!category || !description || isNaN(amount)) { flash(costError); return; }
+      if (costEditId) {
+        costs = costs.map(r => r.id === costEditId ? { ...r, category, description, amount: to2(amount) } : r);
+        costEditId = null;
+      } else {
+        costs.push({ id: id(), category, description, amount: to2(amount) });
+      }
+      save(STORAGE_KEYS.costs, costs);
+      resetCostForm();
+      flash(costSuccess);
+      renderCostTable();
+    }
+    function editCost(rowId) {
+      const r = costs.find(x => x.id === rowId); if(!r) return;
+      costEditId = r.id;
+      costCategory.value = r.category;
+      costDesc.value = r.description;
+      costAmount.value = r.amount;
+      costSaveBtn.textContent = 'Speichern';
+      costCancelBtn.style.display = '';
+    }
+    function deleteCost(rowId) {
+      if(!confirm('Eintrag wirklich löschen?')) return;
+      costs = costs.filter(x => x.id !== rowId);
+      save(STORAGE_KEYS.costs, costs);
+      renderCostTable();
+    }
+    function resetCostForm() {
+      costCategory.value = '';
+      costDesc.value = '';
+      costAmount.value = '';
+      costSaveBtn.textContent = 'Speichern';
+      costCancelBtn.style.display = 'none';
+    }
+
+    costSaveBtn.addEventListener('click', saveCost);
+    costCancelBtn.addEventListener('click', () => { costEditId = null; resetCostForm(); });
+    costFilterCat.addEventListener('change', renderCostTable);
+    costSearch.addEventListener('input', renderCostTable);
+
+    // ==== Schulden CRUD ======================================================
+    const debtCategory = document.getElementById('debt-category');
+    const debtDesc = document.getElementById('debt-desc');
+    const debtAmount = document.getElementById('debt-amount');
+    const debtSaveBtn = document.getElementById('debt-save');
+    const debtCancelBtn = document.getElementById('debt-cancel');
+    const debtSuccess = document.getElementById('debt-success');
+    const debtError = document.getElementById('debt-error');
+    const debtTBody = document.getElementById('debt-tbody');
+    const debtFilterCat = document.getElementById('debt-filter-cat');
+    const debtSearch = document.getElementById('debt-search');
+    const debtSumEl = document.getElementById('debt-sum');
+
+    let debtEditId = null;
+
+    function renderDebtTable() {
+      const cat = debtFilterCat.value.trim();
+      const q = debtSearch.value.trim().toLowerCase();
+      let rows = '';
+      const filtered = debts.filter(r => {
+        const byCat = !cat || r.category === cat;
+        const byQ = !q || (r.description || '').toLowerCase().includes(q);
+        return byCat && byQ;
+      });
+      for (const r of filtered) {
+        rows += `<tr>
+          <td>${r.category}</td>
+          <td>${escapeHtml(r.description)}</td>
+          <td>${fmt.format(Number(r.amount))}</td>
+          <td>
+            <button class="btn small" onclick="editDebt('${r.id}')">Bearbeiten</button>
+            <button class="btn small danger" onclick="deleteDebt('${r.id}')">Löschen</button>
+          </td>
+        </tr>`;
+      }
+      debtTBody.innerHTML = rows || '<tr><td colspan="4">Keine Einträge.</td></tr>';
+      debtSumEl.textContent = fmt.format(sum(debts));
+      updateTiles();
+      drawChart();
+    }
+
+    function saveDebt() {
+      const category = debtCategory.value.trim();
+      const description = debtDesc.value.trim();
+      const amount = Number(debtAmount.value);
+      if(!category || !description || isNaN(amount)) { flash(debtError); return; }
+      if (debtEditId) {
+        debts = debts.map(r => r.id === debtEditId ? { ...r, category, description, amount: to2(amount) } : r);
+        debtEditId = null;
+      } else {
+        debts.push({ id: id(), category, description, amount: to2(amount) });
+      }
+      save(STORAGE_KEYS.debts, debts);
+      resetDebtForm();
+      flash(debtSuccess);
+      renderDebtTable();
+    }
+    function editDebt(rowId) {
+      const r = debts.find(x => x.id === rowId); if(!r) return;
+      debtEditId = r.id;
+      debtCategory.value = r.category;
+      debtDesc.value = r.description;
+      debtAmount.value = r.amount;
+      debtSaveBtn.textContent = 'Speichern';
+      debtCancelBtn.style.display = '';
+    }
+    function deleteDebt(rowId) {
+      if(!confirm('Eintrag wirklich löschen?')) return;
+      debts = debts.filter(x => x.id !== rowId);
+      save(STORAGE_KEYS.debts, debts);
+      renderDebtTable();
+    }
+    function resetDebtForm() {
+      debtCategory.value = '';
+      debtDesc.value = '';
+      debtAmount.value = '';
+      debtSaveBtn.textContent = 'Speichern';
+      debtCancelBtn.style.display = 'none';
+    }
+
+    debtSaveBtn.addEventListener('click', saveDebt);
+    debtCancelBtn.addEventListener('click', () => { debtEditId = null; resetDebtForm(); });
+    debtFilterCat.addEventListener('change', renderDebtTable);
+    debtSearch.addEventListener('input', renderDebtTable);
+
+    // ==== Investments CRUD ===================================================
+    const invCategory = document.getElementById('inv-category');
+    const invDesc = document.getElementById('inv-desc');
+    const invAmount = document.getElementById('inv-amount');
+    const invSaveBtn = document.getElementById('inv-save');
+    const invCancelBtn = document.getElementById('inv-cancel');
+    const invSuccess = document.getElementById('inv-success');
+    const invError = document.getElementById('inv-error');
+    const invTBody = document.getElementById('inv-tbody');
+    const invFilterCat = document.getElementById('inv-filter-cat');
+    const invSearch = document.getElementById('inv-search');
+    const invSumEl = document.getElementById('inv-sum');
+
+    let invEditId = null;
+
+    function renderInvTable() {
+      const cat = invFilterCat.value.trim();
+      const q = invSearch.value.trim().toLowerCase();
+      let rows = '';
+      const filtered = investments.filter(r => {
+        const byCat = !cat || r.category === cat;
+        const byQ = !q || (r.description || '').toLowerCase().includes(q);
+        return byCat && byQ;
+      });
+      for (const r of filtered) {
+        rows += `<tr>
+          <td>${r.category}</td>
+          <td>${escapeHtml(r.description)}</td>
+          <td>${fmt.format(Number(r.amount))}</td>
+          <td>
+            <button class="btn small" onclick="editInv('${r.id}')">Bearbeiten</button>
+            <button class="btn small danger" onclick="deleteInv('${r.id}')">Löschen</button>
+          </td>
+        </tr>`;
+      }
+      invTBody.innerHTML = rows || '<tr><td colspan="4">Keine Einträge.</td></tr>';
+      invSumEl.textContent = fmt.format(sum(investments));
+      updateTiles();
+      drawChart();
+    }
+
+    function saveInv() {
+      const category = invCategory.value.trim();
+      const description = invDesc.value.trim();
+      const amount = Number(invAmount.value);
+      if(!category || !description || isNaN(amount)) { flash(invError); return; }
+      if (invEditId) {
+        investments = investments.map(r => r.id === invEditId ? { ...r, category, description, amount: to2(amount) } : r);
+        invEditId = null;
+      } else {
+        investments.push({ id: id(), category, description, amount: to2(amount) });
+      }
+      save(STORAGE_KEYS.investments, investments);
+      resetInvForm();
+      flash(invSuccess);
+      renderInvTable();
+    }
+    function editInv(rowId) {
+      const r = investments.find(x => x.id === rowId); if(!r) return;
+      invEditId = r.id;
+      invCategory.value = r.category;
+      invDesc.value = r.description;
+      invAmount.value = r.amount;
+      invSaveBtn.textContent = 'Speichern';
+      invCancelBtn.style.display = '';
+    }
+    function deleteInv(rowId) {
+      if(!confirm('Eintrag wirklich löschen?')) return;
+      investments = investments.filter(x => x.id !== rowId);
+      save(STORAGE_KEYS.investments, investments);
+      renderInvTable();
+    }
+    function resetInvForm() {
+      invCategory.value = '';
+      invDesc.value = '';
+      invAmount.value = '';
+      invSaveBtn.textContent = 'Speichern';
+      invCancelBtn.style.display = 'none';
+    }
+
+    invSaveBtn.addEventListener('click', saveInv);
+    invCancelBtn.addEventListener('click', () => { invEditId = null; resetInvForm(); });
+    invFilterCat.addEventListener('change', renderInvTable);
+    invSearch.addEventListener('input', renderInvTable);
+
+    // ==== Verteilung CRUD & Logic ===========================================
+    const allocName = document.getElementById('alloc-name');
+    const allocAmount = document.getElementById('alloc-amount');
+    const allocSaveBtn = document.getElementById('alloc-save');
+    const allocCancelBtn = document.getElementById('alloc-cancel');
+    const allocError = document.getElementById('alloc-error');
+    const allocSuccess = document.getElementById('alloc-success');
+    const allocTBody = document.getElementById('alloc-tbody');
+    const availTotalEl = document.getElementById('avail-total');
+
+    let allocEditId = null;
+
+    function availableAmount() {
+      const base = sum(incomes) - sum(costs);
+      const already = sumAlloc(allocations);
+      return base - already;
+    }
+    function updateAllocationHeader() {
+      availTotalEl.textContent = fmt.format(availableAmount());
+    }
+
+    function renderAllocTable() {
+      const sorted = [...allocations].sort((a,b) => Number(b.amount) - Number(a.amount));
+      let rows = '';
+      for (const r of sorted) {
+        rows += `<tr>
+          <td>${escapeHtml(r.name)}</td>
+          <td>${fmt.format(Number(r.amount))}</td>
+          <td>
+            <button class="btn small" onclick="editAlloc('${r.id}')">Bearbeiten</button>
+            <button class="btn small danger" onclick="deleteAlloc('${r.id}')">Löschen</button>
+          </td>
+        </tr>`;
+      }
+      allocTBody.innerHTML = rows || '<tr><td colspan="3">Keine Einträge.</td></tr>';
+      updateAllocationHeader();
+    }
+
+    function saveAlloc() {
+      const name = allocName.value.trim();
+      const amount = Number(allocAmount.value);
+      if(!name || isNaN(amount)) return;
+
+      const prevAmount = allocEditId ? Number(allocations.find(x => x.id === allocEditId)?.amount || 0) : 0;
+      const free = availableAmount() + prevAmount; // allow editing without blocking existing value
+      if (amount > free) {
+        show(allocError); hide(allocSuccess);
+        return;
+      }
+
+      if (allocEditId) {
+        allocations = allocations.map(r => r.id === allocEditId ? { ...r, name, amount: to2(amount) } : r);
+        allocEditId = null;
+      } else {
+        allocations.push({ id: id(), name, amount: to2(amount) });
+      }
+      save(STORAGE_KEYS.allocations, allocations);
+      resetAllocForm();
+      show(allocSuccess); hide(allocError);
+      renderAllocTable();
+    }
+    function editAlloc(rowId) {
+      const r = allocations.find(x => x.id === rowId); if(!r) return;
+      allocEditId = r.id;
+      allocName.value = r.name;
+      allocAmount.value = r.amount;
+      allocSaveBtn.textContent = 'Speichern';
+      allocCancelBtn.style.display = '';
+    }
+    function deleteAlloc(rowId) {
+      if(!confirm('Eintrag wirklich löschen?')) return;
+      allocations = allocations.filter(x => x.id !== rowId);
+      save(STORAGE_KEYS.allocations, allocations);
+      renderAllocTable();
+    }
+    function resetAllocForm() {
+      allocName.value = '';
+      allocAmount.value = '';
+      allocSaveBtn.textContent = 'Hinzufügen';
+      allocCancelBtn.style.display = 'none';
+    }
+
+    allocSaveBtn.addEventListener('click', saveAlloc);
+    allocCancelBtn.addEventListener('click', () => { allocEditId = null; resetAllocForm(); updateAllocationHeader(); });
+
+    // ==== Sparbetrag CRUD & Logic ===========================================
+    const saveYear = document.getElementById('save-year');
+    const saveMonth = document.getElementById('save-month');
+    const saveAmount = document.getElementById('save-amount');
+    const saveSaveBtn = document.getElementById('save-save');
+    const saveCancelBtn = document.getElementById('save-cancel');
+    const saveSuccess = document.getElementById('save-success');
+    const saveError = document.getElementById('save-error');
+    const saveTBody = document.getElementById('save-tbody');
+
+    let saveEditKey = null; // 'YYYY-MM'
+
+    function initYearMonthSelectors() {
+      // Years 2025–2050
+      for (let y=2025; y<=2050; y++) {
+        const opt = document.createElement('option');
+        opt.value = String(y); opt.textContent = String(y);
+        saveYear.appendChild(opt);
+      }
+      // Months
+      monthNames.forEach((name, idx) => {
+        const opt = document.createElement('option');
+        opt.value = String(idx+1).padStart(2,'0');
+        opt.textContent = name;
+        saveMonth.appendChild(opt);
+      });
+      // Chart controls (year & month)
+      const chartYear = document.getElementById('chart-year');
+      for (let y=2025; y<=2050; y++) {
+        const opt = document.createElement('option'); opt.value = String(y); opt.textContent = String(y);
+        chartYear.appendChild(opt);
+      }
+      const chartMonth = document.getElementById('chart-month');
+      monthNames.forEach((name, idx) => {
+        const opt = document.createElement('option');
+        opt.value = String(idx+1).padStart(2,'0'); opt.textContent = name;
+        chartMonth.appendChild(opt);
+      });
+      // Set current year/month defaults
+      const { y, m } = nowYearMonth();
+      saveYear.value = String(Math.min(Math.max(y, 2025), 2050));
+      saveMonth.value = m;
+      chartYear.value = String(Math.min(Math.max(y, 2025), 2050));
+      chartMonth.value = m;
+    }
+
+    function renderSavingsTable() {
+      // build rows sorted by year desc, month desc
+      const entries = Object.entries(savings).map(([ym, amount]) => {
+        const [y, m] = ym.split('-');
+        return { key: ym, y: Number(y), m: Number(m), amount: Number(amount) };
+      }).sort((a,b) => (b.y - a.y) || (b.m - a.m));
+      let rows = '';
+      for (const r of entries) {
+        rows += `<tr>
+          <td>${r.y}</td>
+          <td>${monthNames[r.m-1]}</td>
+          <td>${fmt.format(Number(r.amount))}</td>
+          <td>
+            <button class="btn small" onclick="editSaving('${r.key}')">Bearbeiten</button>
+            <button class="btn small danger" onclick="deleteSaving('${r.key}')">Löschen</button>
+          </td>
+        </tr>`;
+      }
+      saveTBody.innerHTML = rows || '<tr><td colspan="4">Keine Einträge.</td></tr>';
+      updateTiles();
+      drawChart();
+    }
+
+    function saveSaving() {
+      const y = Number(saveYear.value);
+      const m = saveMonth.value;
+      const amount = Number(saveAmount.value);
+      if(!(y && m) || isNaN(amount)) { flash(saveError); return; }
+      const key = `${y}-${m}`;
+      const actualKey = saveEditKey || key;
+      savings[actualKey] = to2(amount);
+      // If the user changed y/m while editing (key changed), ensure old key removed
+      if (saveEditKey && saveEditKey !== actualKey) delete savings[saveEditKey];
+      saveEditKey = null;
+      save(STORAGE_KEYS.savings, savings);
+      resetSavingForm();
+      flash(saveSuccess);
+      renderSavingsTable();
+    }
+    function editSaving(key) {
+      saveEditKey = key;
+      const [y, m] = key.split('-');
+      saveYear.value = y;
+      saveMonth.value = m;
+      saveAmount.value = savings[key];
+      saveSaveBtn.textContent = 'Speichern';
+      saveCancelBtn.style.display = '';
+    }
+    function deleteSaving(key) {
+      if(!confirm('Eintrag wirklich löschen?')) return;
+      delete savings[key];
+      save(STORAGE_KEYS.savings, savings);
+      renderSavingsTable();
+    }
+    function resetSavingForm() {
+      saveAmount.value = '';
+      saveSaveBtn.textContent = 'Speichern';
+      saveCancelBtn.style.display = 'none';
+      saveEditKey = null;
+    }
+
+    saveSaveBtn.addEventListener('click', saveSaving);
+    saveCancelBtn.addEventListener('click', () => { saveEditKey = null; resetSavingForm(); });
+
+    // ==== Chart (Canvas) =====================================================
+    const canvas = document.getElementById('wealthChart');
+    const ctx = canvas.getContext('2d');
+    const viewSel = document.getElementById('chart-view');
+    const yearSel = document.getElementById('chart-year');
+    const quarterCtr = document.getElementById('ctr-quartal');
+    const quarterSel = document.getElementById('chart-quarter');
+    const monthCtr = document.getElementById('ctr-monat');
+    const monthSel = document.getElementById('chart-month');
+
+    viewSel.addEventListener('change', updateChartControls);
+    yearSel.addEventListener('change', drawChart);
+    quarterSel.addEventListener('change', drawChart);
+    monthSel.addEventListener('change', drawChart);
+
+    function updateChartControls() {
+      const v = viewSel.value;
+      quarterCtr.style.display = (v === 'quartal') ? '' : 'none';
+      monthCtr.style.display = (v === 'monat') ? '' : 'none';
+      drawChart();
+    }
+
+    function getWealthSeries() {
+      const invSum = sum(investments);
+      const v = viewSel.value;
+      const y = Number(yearSel.value);
+      if (v === 'jahr') {
+        const xs = monthNames.map((n, i) => `${String(i+1).padStart(2,'0')}`);
+        const data = xs.map(m => Number(savings[`${y}-${m}`] || 0) + invSum);
+        return { labels: monthNames, data };
+      } else if (v === 'quartal') {
+        const q = Number(quarterSel.value || 1);
+        const start = (q-1)*3 + 1;
+        const months = [start, start+1, start+2];
+        const labels = months.map(m => monthNames[m-1]);
+        const data = months.map(m => Number(savings[`${y}-${String(m).padStart(2,'0')}`] || 0) + invSum);
+        return { labels, data };
+      } else { // monat
+        const m = Number(monthSel.value);
+        const labels = [monthNames[m-1]];
+        const data = [ Number(savings[`${y}-${String(m).padStart(2,'0')}`] || 0) + invSum ];
+        return { labels, data };
+      }
+    }
+
+    function clearCanvas() { ctx.clearRect(0,0,canvas.width, canvas.height); }
+
+    function drawChart() {
+      clearCanvas();
+      // Padding + area
+      const P = { l: 50, r: 10, t: 16, b: 36 };
+      const W = canvas.width, H = canvas.height;
+      const AW = W - P.l - P.r; // area width
+      const AH = H - P.t - P.b; // area height
+      // Series
+      const { labels, data } = getWealthSeries();
+      const maxVal = Math.max(1, ...data);
+      const minVal = 0; // start at 0
+      // Scales
+      const yToPx = v => P.t + AH - ( (v - minVal) / (maxVal - minVal) ) * AH;
+      const xToPx = i => P.l + (labels.length === 1 ? AW/2 : (i * (AW/(labels.length-1))));
+
+      // Axes (white)
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1.25;
+      ctx.beginPath();
+      // y-axis
+      ctx.moveTo(P.l, P.t); ctx.lineTo(P.l, P.t + AH);
+      // x-axis
+      ctx.moveTo(P.l, P.t + AH); ctx.lineTo(P.l + AW, P.t + AH);
+      ctx.stroke();
+
+      // Y grid/labels (5 ticks)
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '12px system-ui, -apple-system, Segoe UI, Roboto';
+      const ticks = 5;
+      for (let i=0;i<=ticks;i++) {
+        const val = minVal + (i * (maxVal-minVal)/ticks);
+        const y = yToPx(val);
+        ctx.globalAlpha = 0.25; ctx.beginPath(); ctx.moveTo(P.l, y); ctx.lineTo(P.l+AW, y); ctx.stroke(); ctx.globalAlpha = 1;
+        ctx.fillText(fmt.format(val).replace(/,00$/, ''), 6, y+4);
+      }
+
+      // X labels
+      labels.forEach((lab, i) => {
+        const x = xToPx(i);
+        ctx.fillText(lab, x-20, P.t + AH + 18);
+      });
+
+      // Line (white)
+      if (data.length >= 1) {
+        ctx.beginPath();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#ffffff';
+        data.forEach((v, i) => {
+          const x = xToPx(i), y = yToPx(v);
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+        // Points
+        data.forEach((v, i) => {
+          const x = xToPx(i), y = yToPx(v);
+          ctx.beginPath(); ctx.arc(x, y, 3, 0, Math.PI*2); ctx.fillStyle = '#ffffff'; ctx.fill();
+          // Change annotations (green/red percentage) vs previous point
+          if (i > 0) {
+            const prev = data[i-1];
+            if (prev !== 0 && v !== prev) {
+              const pct = ((v - prev) / Math.abs(prev)) * 100;
+              const txt = `${pct>0?'+':''}${pct.toFixed(1)}%`;
+              ctx.fillStyle = pct > 0 ? '#00d48f' : '#ff4d4d';
+              ctx.fillText(txt, x + 6, y - 6);
+            }
+          }
+        });
+      }
+    }
+
+    // ==== Helpers ============================================================
+    function flash(el) { show(el); setTimeout(() => hide(el), 1200); }
+    function show(el) { el.style.display = 'inline-block'; }
+    function hide(el) { el.style.display = 'none'; }
+    function escapeHtml(str) {
+      return (str||'').replace(/[&<>"]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+    }
+
+    // ==== Global expose for inline handlers =================================
+    window.editIncome = editIncome; window.deleteIncome = deleteIncome;
+    window.editCost = editCost; window.deleteCost = deleteCost;
+    window.editDebt = editDebt; window.deleteDebt = deleteDebt;
+    window.editInv = editInv; window.deleteInv = deleteInv;
+    window.editAlloc = editAlloc; window.deleteAlloc = deleteAlloc;
+    window.editSaving = editSaving; window.deleteSaving = deleteSaving;
+
+    // ==== App Init ===========================================================
+    function init() {
+      initYearMonthSelectors();
+      renderIncomeTable();
+      renderCostTable();
+      renderDebtTable();
+      renderInvTable();
+      renderAllocTable();
+      renderSavingsTable();
+      updateTiles();
+      updateChartControls(); // also draws chart
+    }
+
+    init();
+  </script>
+</body>
+</html>
